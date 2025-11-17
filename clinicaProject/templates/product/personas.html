@@ -1,0 +1,81 @@
+{% extends 'index.html' %}
+{% block contenido %}
+{% load static %}
+<h1 class="alert alert-dark text-center">{{ titulo }}</h1>
+<div class="text-end mb-3">
+    <a href="{% url 'crear_persona' %}" class="btn btn-success">Agregar Paciente</a>
+</div>
+<style>
+    body {
+    background-image: url("{% static 'img/ClinicaV1.png' %}");
+    background-size: 80%;
+    background-position:center;
+    background-repeat: no-repeat;
+    background-color: #222222;
+    min-height: 100vh;
+    }
+    body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+    }
+</style>
+<div>
+    {% if personas %}
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Nombre</th>
+                <th>Rut</th>
+                <th>Fecha de Nacimiento</th>
+                <th>Dirección</th>
+                <th>Teléfono</th>
+                <th>Fecha de Creación</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in personas %}
+            <tr>
+                <td>{{ p.nombre }}</td>
+                <td>{{ p.rut }}</td>
+                <td>{{ p.fecha_nacimiento }}</td>
+                <td>{{ p.direccion }}</td>
+                <td>{{ p.telefono }}</td>
+                <td>{{ p.fecha_creacion }}</td>
+                <td class="col-2">
+                    <a href="{% url 'editar_persona' p.id %}" class="btn btn-warning">Editar</a>
+                    <button class="btn btn-danger" onclick="eliminar('{{ p.id }}')">Eliminar</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <script>
+        const eliminar = (id) => {
+            Swal.fire({
+                title: "¿Está seguro de eliminar la persona?",
+                text: "No podrá revertir los cambios",
+                icon: "error",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Eliminar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '/product/eliminarpersona/'+id
+                }
+            })
+        }
+    </script>
+    {% else %}
+    <p class="alert alert-warning">No hay pacientes registrados</p>
+    {% endif %}
+</div>
+<a href="{% url 'inicio' %}" class="btn btn-light text-dark">Volver</a>
+{% endblock %}

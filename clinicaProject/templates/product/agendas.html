@@ -1,0 +1,85 @@
+{% extends 'index.html' %}
+{% block contenido %}
+{% load static %}
+<h1 class="alert alert-dark text-center">{{ titulo }}</h1>
+<div class="text-end mb-3">
+    {% if perms.clinicaApp.add_agenda %}
+    <a href="{% url 'crear_agenda' %}" class="btn btn-success">Agendar Cita</a>
+    {% endif %}
+</div>
+<style>
+    body {
+    background-image: url("{% static 'img/ClinicaV1.png' %}");
+    background-size: 80%;
+    background-position:center;
+    background-repeat: no-repeat;
+    background-color: #222222;
+    min-height: 100vh;
+    }
+    body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+    }
+</style>
+<div>
+    {% if agendas %}
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Paciente</th>
+                <th>Especialista</th>
+                <th>Fecha y Hora Inicio</th>
+                <th>Fecha y Hora Fin</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in agendas %}
+            <tr>
+                <td>{{ a.persona.nombre }}</td>
+                <td>{{ a.especialista.nombre }}</td>
+                <td>{{ a.fecha_hora_inicio }}</td>
+                <td>{{ a.fecha_hora_fin }}</td>
+                <td>{{ a.estado_display }}</td>
+                <td class="col-2">
+                    {% if perms.clinicaApp.change_agenda %}
+                    <a href="{% url 'editar_agenda' a.id %}" class="btn btn-warning">Editar</a>
+                    {% endif %}
+                    {% if perms.clinicaApp.delete_agenda %}
+                    <button class="btn btn-danger" onclick="eliminar('{{ a.id }}')">Eliminar</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <script>
+        const eliminar = (id) => {
+            Swal.fire({
+                title: "¿Está seguro de eliminar la agenda?",
+                text: "No podrá revertir los cambios",
+                icon: "error",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Eliminar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '/product/eliminaragenda/'+id
+                }
+            })
+        }
+    </script>
+    {% else %}
+    <p class="alert alert-warning">No hay agendas registradas</p>
+    {% endif %}
+</div>
+<a href="{% url 'inicio' %}" class="btn btn-light text-dark">Volver</a>
+{% endblock %}

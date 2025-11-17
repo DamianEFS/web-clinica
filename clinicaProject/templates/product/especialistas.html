@@ -1,0 +1,77 @@
+{% extends 'index.html' %}
+{% block contenido %}
+{% load static %}
+<h1 class="alert alert-dark text-center">{{ titulo }}</h1>
+<div class="text-end mb-3">
+    <a href="{% url 'crear_especialista' %}" class="btn btn-success">Agregar Especialista</a>
+</div>
+<style>
+    body {
+    background-image: url("{% static 'img/ClinicaV1.png' %}");
+    background-size: 80%;
+    background-position:center;
+    background-repeat: no-repeat;
+    background-color: #222222;
+    min-height: 100vh;
+    }
+    body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+    }
+</style>
+<div>
+    {% if especialistas %}
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Nombre</th>
+                <th>Rut</th>
+                <th>Especialidad</th>
+                <th>Teléfono</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in especialistas %}
+            <tr>
+                <td>{{ e.nombre }}</td>
+                <td>{{ e.rut }}</td>
+                <td>{{ e.especialidad }}</td>
+                <td>{{ e.telefono }}</td>
+                <td class="col-2">
+                    <a href="{% url 'editar_especialista' e.id %}" class="btn btn-warning">Editar</a>
+                    <button class="btn btn-danger" onclick="eliminar('{{ e.id }}')">Eliminar</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <script>
+        const eliminar = (id) => {
+            Swal.fire({
+                title: "¿Está seguro de eliminar el especialista?",
+                text: "No podrá revertir los cambios",
+                icon: "error",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Eliminar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '/product/eliminarespecialista/'+id
+                }
+            })
+        }
+    </script>
+    {% else %}
+    <p class="alert alert-warning">No hay especialistas registrados</p>
+    {% endif %}
+</div>
+<a href="{% url 'inicio' %}" class="btn btn-light text-dark">Volver</a>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'index.html' %}
+{% block contenido %}
+{% load static %}
+<h1 class="alert alert-dark text-center">{{ titulo }}</h1>
+<div class="text-end mb-3">
+    {% if perms.clinicaApp.add_consulta %}
+    <a href="{% url 'crear_consulta' %}" class="btn btn-success">Crear Consulta</a>
+    {% endif %}
+</div>
+<style>
+    body {
+    background-image: url("{% static 'img/ClinicaV1.png' %}");
+    background-size: 80%;
+    background-position:center;
+    background-repeat: no-repeat;
+    background-color: #222222;
+    min-height: 100vh;
+    }
+    body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+    }
+</style>
+<div>
+    {% if consultas %}
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Cita</th>
+                <th>Diagnostico</th>
+                <th>Tratamiento</th>
+                <th>Fecha de Consulta</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in consultas %}
+            <tr>
+                <td>Cita de {{ c.cita.agenda.persona.nombre }} el {{ c.cita.agenda.fecha_hora_inicio }} con {{ c.cita.agenda.especialista.nombre }}</td>
+                <td>{{ c.diagnostico }}</td>
+                <td>{{ c.tratamiento }}</td>
+                <td>{{ c.fecha_consulta }}</td>
+                <td class="col-2">
+                    {% if perms.clinicaApp.change_consulta %}
+                    <a href="{% url 'editar_consulta' c.id %}" class="btn btn-warning">Editar</a>
+                    {% endif %}
+                    {% if perms.clinicaApp.delete_consulta %}
+                    <button class="btn btn-danger" onclick="eliminar('{{ c.id }}')">Eliminar</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <script>
+        const eliminar = (id) => {
+            Swal.fire({
+                title: "¿Está seguro de eliminar la consulta?",
+                text: "No podrá revertir los cambios",
+                icon: "error",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Eliminar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '/product/eliminarconsulta/'+id
+                }
+            })
+        }
+    </script>
+    {% else %}
+    <p class="alert alert-warning">No hay consultas registradas</p>
+    {% endif %}
+</div>
+<a href="{% url 'inicio' %}" class="btn btn-light text-dark">Volver</a>
+{% endblock %}
